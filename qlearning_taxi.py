@@ -1,3 +1,5 @@
+import numpy as np
+
 from qlearning_core import run_q_learning
 from save_results import save_experiment_results
 from plots import save_training_plots
@@ -23,6 +25,10 @@ def q_learning_taxi(
         render=render,
     )
 
+    # Stats sur les 100 derniers épisodes
+    last_steps = total_steps[-100:] if len(total_steps) >= 100 else total_steps
+    last_rewards = total_rewards[-100:] if len(total_rewards) >= 100 else total_rewards
+
     save_experiment_results(
         algorithm="qlearning",
         nb_episodes=nb_episodes,
@@ -33,9 +39,28 @@ def q_learning_taxi(
             "learning_rate": learning_rate,
             "gamma": gamma,
             "epsilon_decay": epsilon_decay,
+            "last_100": {
+                "episodes": len(last_steps),
+                "mean_steps": float(np.mean(last_steps)) if last_steps else None,
+                "std_steps": float(np.std(last_steps)) if last_steps else None,
+                "mean_reward": float(np.mean(last_rewards)) if last_rewards else None,
+                "std_reward": float(np.std(last_rewards)) if last_rewards else None,
+            },
         },
     )
 
     save_training_plots(total_steps, total_rewards, "qlearning")
+
+    # Résumé terminal
+    print("\n===== RÉSULTATS Q-LEARNING =====")
+    print("Episodes :", nb_episodes)
+    if total_steps:
+        print("Steps moyens pour finir le jeu :", np.mean(total_steps))
+    if total_rewards:
+        print("Reward moyenne :", np.mean(total_rewards))
+    if last_steps:
+        print("Steps moyens (100 derniers épisodes) :", np.mean(last_steps))
+    if last_rewards:
+        print("Reward moyenne (100 derniers épisodes) :", np.mean(last_rewards))
 
     return q_table, total_steps, total_rewards

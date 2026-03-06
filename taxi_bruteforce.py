@@ -143,6 +143,14 @@ def brute_force_taxi(nb_episodes=1000, max_steps=500):
     print("Steps moyens pour finir le jeu :", np.mean(total_steps))
     print("Reward moyen :", np.mean(total_rewards))
 
+    # Stats sur les 100 derniers épisodes
+    last_steps = total_steps[-100:] if len(total_steps) >= 100 else total_steps
+    last_rewards = total_rewards[-100:] if len(total_rewards) >= 100 else total_rewards
+    if last_steps:
+        print("Steps moyens (100 derniers épisodes) :", np.mean(last_steps))
+    if last_rewards:
+        print("Reward moyen (100 derniers épisodes) :", np.mean(last_rewards))
+
     # Save experiment (history + summary)
     save_experiment_results(
         algorithm="bruteforce",
@@ -150,7 +158,16 @@ def brute_force_taxi(nb_episodes=1000, max_steps=500):
         max_steps=max_steps,
         total_steps=total_steps,
         total_rewards=total_rewards,
-        extra={"note": "random policy baseline"}
+        extra={
+            "note": "random policy baseline",
+            "last_100": {
+                "episodes": len(last_steps),
+                "mean_steps": float(np.mean(last_steps)) if last_steps else None,
+                "std_steps": float(np.std(last_steps)) if last_steps else None,
+                "mean_reward": float(np.mean(last_rewards)) if last_rewards else None,
+                "std_reward": float(np.std(last_rewards)) if last_rewards else None,
+            },
+        }
     )
 
     save_training_plots(total_steps, total_rewards, "bruteforce")
