@@ -1,0 +1,8 @@
+gymnasium
+numpy
+matplotlib
+seaborn
+tqdm
+torch
+
+vpython

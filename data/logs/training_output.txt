@@ -1,0 +1,6 @@
+--- Starting Taxi Driver Project ---
+Mode: user
+Agent: dqn
+Episodes: 500
+DQN Agent initialized on device: mps
+Running...
